@@ -1,0 +1,21 @@
+{
+  "name": "scienta-desktop",
+  "version": "1.0.0",
+  "description": "SCIENTA innovation group — приложение для компьютера (окно сайта scienta.uz)",
+  "main": "main.js",
+  "author": "SCIENTA innovation group",
+  "private": true,
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "uz.scienta.app",
+    "productName": "SCIENTA",
+    "directories": { "buildResources": "build", "output": "dist" },
+    "files": ["main.js", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "SCIENTA", "artifactName": "SCIENTA-Setup.${ext}" },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.education", "identity": null,
+      "extendInfo": { "NSCameraUsageDescription": "Камера нужна для экзаменов с наблюдением", "NSMicrophoneUsageDescription": "Микрофон нужен для видеосвязи на занятиях" } },
+    "dmg": { "artifactName": "SCIENTA-Mac.${ext}", "title": "SCIENTA" }
+  }
+}

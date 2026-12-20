@@ -1,0 +1,54 @@
+name: Сборка приложения SCIENTA (Windows и Mac)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            args: --win nsis
+            file: dist/SCIENTA-Setup.exe
+          - os: macos-latest
+            args: --mac dmg
+            file: dist/SCIENTA-Mac.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - name: Сборка установщика
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder ${{ matrix.args }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: ${{ matrix.file }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Публикация (ссылки «latest» не меняются)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="v$(date -u +%Y.%m.%d-%H%M)"
+          gh release create "$TAG" out/*/SCIENTA-Setup.exe out/*/SCIENTA-Mac.dmg \
+            --title "SCIENTA для компьютера ($TAG)" \
+            --notes "Windows: скачайте SCIENTA-Setup.exe и запустите. Mac: откройте SCIENTA-Mac.dmg и перетащите SCIENTA в «Программы»; при первом запуске — правый клик → «Открыть». Приложение открывает сайт scienta.uz и обновляется вместе с ним." \
+            --latest
